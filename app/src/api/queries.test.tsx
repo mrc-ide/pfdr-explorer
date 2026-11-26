@@ -3,9 +3,13 @@ import { renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { usePrevalences, useMetadata, type PrevalenceRequest } from './queries.ts';
-import { createQueryClient } from './queryClient.ts';
+import { ApiError } from './client.ts';
+import { createQueryClient, shouldRetry } from './queryClient.ts';
 
-const ONE_RETRY = 1;
+const FIRST_FAILURE = 0;
+const MAX_RETRIES = 3;
+const BAD_REQUEST = 400;
+const SERVER_ERROR = 500;
 
 const wrapper = ({ children }: { children: ReactNode }) => (
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
@@ -62,10 +66,22 @@ describe('usePrevalences', () => {
   });
 });
 
+describe('shouldRetry', () => {
+  it('retries a dropped connection or a server error up to three times', () => {
+    expect(shouldRetry(FIRST_FAILURE, new TypeError('Failed to fetch'))).toBe(true);
+    expect(shouldRetry(MAX_RETRIES - 1, new ApiError(SERVER_ERROR, 'The API answered 500.'))).toBe(true);
+    expect(shouldRetry(MAX_RETRIES, new TypeError('Failed to fetch'))).toBe(false);
+  });
+
+  it('never retries a bad request', () => {
+    expect(shouldRetry(FIRST_FAILURE, new ApiError(BAD_REQUEST, 'Invalid admin level requested: 7'))).toBe(false);
+  });
+});
+
 describe('createQueryClient', () => {
-  it('retries once and does not refetch on window focus', () => {
+  it('retries with shouldRetry and does not refetch on window focus', () => {
     const options = createQueryClient().getDefaultOptions().queries;
-    expect(options?.retry).toBe(ONE_RETRY);
+    expect(options?.retry).toBe(shouldRetry);
     expect(options?.refetchOnWindowFocus).toBe(false);
   });
 });
