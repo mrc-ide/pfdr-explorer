@@ -192,6 +192,8 @@ Run these from this `api/` folder. Steps 1 and 2 need the [R prerequisites](#r-p
 Rscript ./scripts/process_stave.R <data_release_version>
 ```
 
+Note that data releases and model output releases are versioned separately.
+
 2. Generate example model outputs
 
 Currently, we generate example model outputs using a script. It needs an internet connection (it reads region lists from Grout), takes a few minutes, and writes about 4.6 GB to `./data/model/<version>/` (the script's `model_version`, currently `v0.1.0`).
