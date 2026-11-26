@@ -43,4 +43,11 @@ describe('fetchJson', () => {
     respondWith('{"error":42}', SERVER_ERROR);
     await expect(fetchJson('/metadata')).rejects.toMatchObject({ message: 'The API answered 500.' });
   });
+
+  it('passes a dropped connection on as it is, for the query to retry', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('Failed to fetch'); }));
+    const failure = fetchJson('/metadata');
+    await expect(failure).rejects.toBeInstanceOf(TypeError);
+    await expect(failure).rejects.not.toBeInstanceOf(ApiError);
+  });
 });
