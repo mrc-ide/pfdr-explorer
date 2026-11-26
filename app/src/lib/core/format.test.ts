@@ -31,5 +31,7 @@ describe('formatInterval', () => {
   it('says Not modelled when either end is missing', () => {
     expect(formatInterval(null, 45)).toBe('Not modelled');
     expect(formatInterval(18.2, null)).toBe('Not modelled');
+    expect(formatInterval(undefined, 45)).toBe('Not modelled');
+    expect(formatInterval(18.2, Number.NaN)).toBe('Not modelled');
   });
 });

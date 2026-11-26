@@ -16,8 +16,12 @@ export const formatPercent = (value: number | null | undefined, locale = DEFAULT
   return percentFormat(locale).format(value / PERCENT_PER_WHOLE);
 };
 
-export const formatInterval = (lower: number | null, upper: number | null, locale = DEFAULT_LOCALE): string => {
-  if (lower == null || upper == null) return NOT_MODELLED;
+export const formatInterval = (
+  lower: number | null | undefined,
+  upper: number | null | undefined,
+  locale = DEFAULT_LOCALE,
+): string => {
+  if (lower == null || upper == null || !Number.isFinite(lower) || !Number.isFinite(upper)) return NOT_MODELLED;
   const number = new Intl.NumberFormat(locale, ONE_DECIMAL);
   return `${number.format(lower)}–${number.format(upper)}%`;
 };
