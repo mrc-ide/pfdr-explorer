@@ -2,6 +2,7 @@ FROM node:24-alpine AS build
 WORKDIR /app
 COPY .npmrc package.json package-lock.json ./
 RUN npm ci
+COPY --from=shared . /shared
 COPY . .
 RUN npm run build
 

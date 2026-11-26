@@ -1,6 +1,6 @@
 import { connection } from "../queryEngine.ts";
-import type { Bounds, Mutation } from "../types.ts";
-import { PREVALENCE_COLUMNS } from "../columns.ts";
+import type { Bounds, Mutation } from "../../../shared/types.ts";
+import { PREVALENCE_COLUMNS } from "../../../shared/columns.ts";
 import { admin0RegionMetadata, prevalencesParquet } from "./data.ts";
 
 // Get unique genetic variants and their associated genes and mutations,

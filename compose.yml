@@ -2,13 +2,19 @@ name: pfdr-explorer
 
 services:
   api:
-    build: api
+    build:
+      context: api
+      additional_contexts:
+        shared: shared
     environment:
       DATA_DIR: tests/fixtures/data
       PORT: "3000"
 
   app:
-    build: app
+    build:
+      context: app
+      additional_contexts:
+        shared: shared
     ports:
       - "8080:80"
     depends_on:

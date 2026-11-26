@@ -7,7 +7,7 @@ import { validateSurveysRequest, validatePrevalencesRequest } from './utils/endp
 import { executeParquetQuery, prevalencesParquet, surveyDataParquet } from './utils/data.ts';
 import { getMutationsByGene, globalBounds } from './utils/metadata.ts';
 import { getQueryParamStr } from './utils/query.ts';
-import type { MetadataResponse } from './types.ts';
+import type { MetadataResponse } from '../../shared/types.ts';
 
 export const createApp = (): Express => {
   const app: Express = express();
