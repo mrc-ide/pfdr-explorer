@@ -37,6 +37,18 @@ describe('useMetadata', () => {
     expect(result.current.data?.model_releases).toEqual(['v0.1.0']);
     expect(fetch).toHaveBeenCalledOnce();
   });
+
+  it('fetches again when the model release changes', async () => {
+    respondWith({ model_releases: ['v0.1.0', 'v0.2.0'] });
+    const { result, rerender } = renderHook(({ release }) => useMetadata(release), {
+      wrapper,
+      initialProps: { release: 'v0.1.0' },
+    });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(fetch).toHaveBeenLastCalledWith('/api/metadata?model_release=v0.1.0', expect.anything());
+    rerender({ release: 'v0.2.0' });
+    await waitFor(() => expect(fetch).toHaveBeenLastCalledWith('/api/metadata?model_release=v0.2.0', expect.anything()));
+  });
 });
 
 describe('usePrevalences', () => {

@@ -16,10 +16,10 @@ export interface PrevalenceRequest {
   admin0?: string;
 }
 
-export const useMetadata = () =>
+export const useMetadata = (modelRelease?: string) =>
   useQuery({
-    queryKey: ['metadata'],
-    queryFn: ({ signal }) => fetchJson<MetadataResponse>('/metadata', {}, signal),
+    queryKey: ['metadata', modelRelease],
+    queryFn: ({ signal }) => fetchJson<MetadataResponse>('/metadata', { model_release: modelRelease }, signal),
     staleTime: Infinity,
   });
 
