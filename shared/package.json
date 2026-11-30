@@ -1,5 +1,5 @@
 {
-    "name": "pfdr-explorer-shared",
-    "private": "true",
-    "type": "module"
+  "name": "pfdr-explorer-shared",
+  "private": true,
+  "type": "module"
 }
