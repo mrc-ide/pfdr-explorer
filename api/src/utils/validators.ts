@@ -1,6 +1,6 @@
 import { type Request } from 'express';
 import { modelVersions, dataVersions, adminLevels } from '../constants.ts';
-import type { Column } from '../types.ts';
+import type { Column } from '../../../shared/types.ts';
 import { getDataRelease, getModelRelease } from './releases.ts';
 import { endpointConfigs, type DateFormat, type Endpoint } from './endpoints.ts';
 import { getQueryParamStr } from './query.ts';

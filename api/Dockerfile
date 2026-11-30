@@ -1,10 +1,12 @@
 FROM node:24-alpine
 
-WORKDIR /usr/src/app
+WORKDIR /usr/src/api
 
 COPY .npmrc package*.json ./
 
 RUN npm ci
+
+COPY --from=shared . /usr/src/shared
 
 # Copy the rest of the source code.
 COPY . .
