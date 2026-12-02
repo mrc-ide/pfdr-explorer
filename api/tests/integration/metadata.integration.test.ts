@@ -29,8 +29,8 @@ describe('GET /metadata', () => {
       {
         gene: 'crt',
         mutations: [{
-          mutation: '76K',
-          date_range: { start: '2024-05', end: '2025-05' },
+          mutation: '76T',
+          date_range: { start: '2023-12', end: '2024-12' },
         }],
       },
       {

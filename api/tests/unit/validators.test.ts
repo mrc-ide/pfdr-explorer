@@ -37,7 +37,7 @@ describe('validateRequiredQueryParams', () => {
   it('accepts a request containing every required parameter', () => {
     const req = mockReq({
       gene: 'crt',
-      mutation: '76K',
+      mutation: '76T',
       properties: 'gene',
     });
 
