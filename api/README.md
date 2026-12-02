@@ -151,10 +151,10 @@ response:
 ```jsonc
 {
   "median": [
-    0.0907051,
-    0.5127887,
-    0.2504908,
-    0.1886464,
+    9.07,
+    51.28,
+    25.05,
+    18.86,
     // ...
   ],
   "admin2": [
@@ -196,7 +196,7 @@ Note that data releases and model output releases are versioned separately.
 
 2. Generate example model outputs
 
-Currently, we generate example model outputs using a script. It needs an internet connection (it reads region lists from Grout), takes a few minutes, and writes about 4.6 GB to `./data/model/<version>/` (the script pins both the data version and the model version).
+Currently, we generate example model outputs using a script. It needs an internet connection (it reads the list of modelled districts from PfDR-Inference, pinned to one commit), takes a few minutes, and writes to `./data/model/<version>/` (the script pins the model version).
 
 ```sh
 Rscript scripts/create_example_model_outputs.R
@@ -273,3 +273,7 @@ The [variantstring](https://github.com/mrc-ide/variantstring) format encodes gen
 ### Dates
 
 Model outputs ('prevalences') are provided per month. By contrast, [surveys are per day](https://mrc-ide.github.io/STAVE/articles/howto_surveys_table.html#fields-and-requirements).
+
+### Units and empty values
+
+In the model outputs, `mean`, `median`, `SD`, `lower_95` and `upper_95` are in percent, from 0 to 100. The `exceedance_*` columns are probabilities, from 0 to 1. A region and month that the model holds back still has its row, with every estimate empty, and the API returns those as `null`.

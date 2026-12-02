@@ -10,8 +10,8 @@ vi.mock('../../src/queryEngine.ts', () => {
     getRowObjects: () => [
       {
         gene: 'crt',
-        mutation: '76K',
-        variant: 'crt:76:K',
+        mutation: '76T',
+        variant: 'crt:76:T',
         min_date: '2003-05',
         max_date: '2025-05',
       },
@@ -47,7 +47,7 @@ describe('getMutationsByGene', () => {
       {
         gene: 'crt',
         mutations: [{
-          mutation: '76K',
+          mutation: '76T',
           date_range: { start: '2003-05', end: '2025-05' },
         }],
       },

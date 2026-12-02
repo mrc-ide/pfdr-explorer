@@ -11,7 +11,7 @@ A web app mapping antimalarial drug-resistance markers in Africa, from survey da
 `api/` and `app/` are each their own npm project: run `npm ci` and the other commands inside them. `shared/` has nothing to install.
 
 ## Prerequisites
-- **Node 24.22.1 or later**, the version in `api/.nvmrc` and `app/.nvmrc` (CI checks they match). `npm` refuses older versions
+- **Node**, the version in `api/.nvmrc` and `app/.nvmrc` (CI checks they match). `npm` refuses older versions
 - **Docker**, with Compose (`docker compose`), only to run both together as below
 
 ## Run it with Docker
