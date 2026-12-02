@@ -9,8 +9,6 @@ library(arrow)
 library(cli)
 library(dplyr)
 library(here)
-library(jsonlite)
-library(purrr)
 library(tibble)
 library(tidyr)
 library(variantstring)
@@ -19,138 +17,49 @@ here::i_am("scripts/create_example_model_outputs.R")
 
 # Constants
 
-stave_version <- "v1.0.0"
 model_version <- "v0.1.0"
 
 variants <- c(
-  "crt:76:K",
   "crt:76:T",
   "k13:441:L",
-  "k13:441:P",
-  "k13:446:F",
-  "k13:446:I",
-  "k13:458:N",
-  "k13:469:C",
   "k13:469:F",
   "k13:469:Y",
-  "k13:476:I",
-  "k13:476:M",
-  "k13:493:H",
-  "k13:493:Y",
-  "k13:537:N",
-  "k13:538:G",
-  "k13:539:R",
-  "k13:539:T",
-  "k13:543:I",
-  "k13:553:L",
-  "k13:553:P",
   "k13:561:H",
-  "k13:561:R",
-  "k13:568:G",
-  "k13:568:V",
   "k13:574:L",
-  "k13:574:P",
-  "k13:580:C",
-  "k13:580:Y",
   "k13:622:I",
-  "k13:622:R",
-  "k13:675:A",
   "k13:675:V",
-  "mdr1:86:N",
   "mdr1:86:Y"
 )
 
-grout_base_url <- "https://mrcdata.dide.ic.ac.uk/grout"
+# Combined kelch isn't a single locus, so variant_to_long() can't split it.
+combined_kelch <- tibble(variant = "k13:combined", gene = "k13", mutation = "combined")
 
-subsaharan_africa_iso <- c(
-  "AGO", "BDI", "BEN", "BFA", "BWA", "CAF", "CIV", "CMR", "COD", "COG",
-  "COM", "CPV", "DJI", "ERI", "ETH", "GAB", "GHA", "GIN", "GMB", "GNB",
-  "GNQ", "KEN", "LBR", "LSO", "MDG", "MLI", "MOZ", "MRT", "MUS", "MWI",
-  "NAM", "NER", "NGA", "RWA", "SDN", "SEN", "SLE", "SOM", "SSD", "STP",
-  "SWZ", "SYC", "TCD", "TGO", "TZA", "UGA", "ZAF", "ZMB", "ZWE"
-)
+first_month <- as.Date("1990-01-01")
+last_month <- as.Date("2024-12-01")
+
+percent_per_whole <- 100
+
+# Bob's list of modelled districts, pinned to one commit so it can't change under us.
+included_districts_url <- "https://raw.githubusercontent.com/mrc-ide/PfDR-Inference/47d0be6/prevalence_mask/output/admin2_included_PAR100_2024.csv"
+
+# District-months the model holds back, so the API and the app are tested on NA.
+held_back_districts <- c("MLI.1.1_1", "ETH.3.1_1")
+held_back_months <- c("2024-01", "2024-02", "2024-03")
 
 # Functions
 
-fetch_json <- function(url) {
-  response_text <- tryCatch(readLines(url, warn = FALSE), error = function(e) NULL)
-  if (is.null(response_text)) {
-    cli_abort("Could not read endpoint: {.url {url}}.")
-  }
-  fromJSON(paste(response_text, collapse = "\n"), simplifyDataFrame = TRUE)
-}
-
-extract_data <- function(response, url) {
-  if (!is.list(response) || is.null(response$data)) {
-    cli_abort("Unexpected response structure from {.url {url}}.")
-  }
-  response$data
-}
-
-fetch_country_level <- function(level, iso3_code) {
-  url <- sprintf("%s/region-metadata/gadm41/admin%d/%s", grout_base_url, level, iso3_code)
-  response <- fetch_json(url)
-  region_data <- extract_data(response, url)
-  if (!is.data.frame(region_data) || nrow(region_data) == 0) {
-    return(tibble())
-  }
-  if (level == 1) {
-    return(tibble(admin0 = iso3_code, admin1 = region_data$id))
-  }
-  if (level == 2) {
-    admin1_from_admin2 <- sub("_[0-9]+$", "", region_data$id)
-    return(tibble(admin0 = iso3_code, admin1 = admin1_from_admin2, admin2 = region_data$id))
-  }
-  cli_abort("Unsupported admin level: {level}.")
-}
-
-admin1_regions <- map_dfr(subsaharan_africa_iso, ~fetch_country_level(1, .x)) |> distinct(admin0, admin1)
-admin2_regions <- map_dfr(subsaharan_africa_iso, ~fetch_country_level(2, .x)) |> distinct(admin0, admin1, admin2)
-
-if (nrow(admin1_regions) == 0 || nrow(admin2_regions) == 0) {
-  cli_abort("Failed to collect admin1/admin2 regions from grout endpoint.")
-}
-
-make_variant_months <- function(variant_values) {
-  # Force a subset of variants to span the full historical range so the
-  # generated example data always includes older start dates in meaningful volume.
-  n_forced <- max(1L, ceiling(length(variant_values) / 4))
-  forced_variants <- variant_values[seq_len(n_forced)]
-
-  forced_extremes <- purrr::map_dfr(forced_variants, function(variant) {
-    tibble(
-      variant = variant,
-      date = seq.Date(as.Date("1970-01-01"), as.Date("2030-12-01"), by = "month")
-    )
-  })
-
-  sampled <- purrr::map_dfr(variant_values, function(variant) {
-    start_year <- sample(1970:2029, size = 1, prob = dnorm(1970:2029, mean = 2005, sd = 9))
-    end_year <- sample(start_year:2030, size = 1, prob = dnorm(start_year:2030, mean = 2026, sd = 4))
-    start_month <- sample(1:12, size = 1)
-    end_month <- sample(1:12, size = 1)
-
-    start_date <- as.Date(sprintf("%04d-%02d-01", start_year, start_month))
-    end_date <- as.Date(sprintf("%04d-%02d-01", end_year, end_month))
-    if (end_date < start_date) {
-      end_date <- as.Date(sprintf("%04d-%02d-01", start_year, min(12, start_month + sample(1:6, 1))))
-    }
-    months <- seq.Date(start_date, end_date, by = "month")
-    tibble(variant = variant, date = months)
-  })
-
-  bind_rows(sampled, forced_extremes) |> distinct(variant, date)
+read_included_districts <- function(url) {
+  districts <- tryCatch(
+    read.csv(url, colClasses = "character", na.strings = "", encoding = "UTF-8"),
+    error = function(e) cli_abort("Could not read {.url {url}}.")
+  )
+  # Comoros has no admin 2 level, so its three islands stand in as districts.
+  as_tibble(districts) |>
+    transmute(admin0 = GID_0, admin1 = GID_1, admin2 = coalesce(GID_2, GID_1))
 }
 
 build_level_chunk <- function(level, regions_tbl) {
-  base <- tidyr::crossing(
-    regions_tbl,
-    variant = variants
-  ) |>
-    # Each variant is duplicated on both sides (once per region on the left,
-    # once per month on the right), so this fan-out join is intentional.
-    left_join(variant_months, by = "variant", relationship = "many-to-many") |>
-    left_join(parsed_variants, by = "variant")
+  base <- tidyr::crossing(regions_tbl, parsed_variants, date = months)
 
   row_count <- nrow(base)
 
@@ -163,16 +72,15 @@ build_level_chunk <- function(level, regions_tbl) {
   output_table <- base |>
     mutate(
       date = format(date, "%Y-%m"),
-      mean = mean_prevalence,
-      median = median_prevalence,
-      SD = prevalence_sd,
-      lower_95 = lower_95,
-      upper_95 = upper_95,
-      exceedance_1 = 1 - pnorm(0.01, mean = mean, sd = SD),
-      exceedance_2 = 1 - pnorm(0.02, mean = mean, sd = SD),
-      exceedance_5 = 1 - pnorm(0.05, mean = mean, sd = SD),
-      exceedance_10 = 1 - pnorm(0.10, mean = mean, sd = SD),
-      no_of_informing_surveys = sample.int(35, n(), replace = TRUE) - 1L
+      mean = mean_prevalence * percent_per_whole,
+      median = median_prevalence * percent_per_whole,
+      SD = prevalence_sd * percent_per_whole,
+      lower_95 = lower_95 * percent_per_whole,
+      upper_95 = upper_95 * percent_per_whole,
+      exceedance_1 = 1 - pnorm(1, mean = median, sd = SD),
+      exceedance_2 = 1 - pnorm(2, mean = median, sd = SD),
+      exceedance_5 = 1 - pnorm(5, mean = median, sd = SD),
+      exceedance_10 = 1 - pnorm(10, mean = median, sd = SD)
     ) |>
     mutate(across(starts_with("exceedance_"), ~pmin(1, pmax(0, .x)))) |>
     select(
@@ -190,9 +98,16 @@ build_level_chunk <- function(level, regions_tbl) {
       exceedance_2,
       exceedance_5,
       exceedance_10,
-      no_of_informing_surveys,
     ) |>
-    mutate(across(c(mean, median, SD, lower_95, upper_95, starts_with("exceedance_")), ~round(.x, digits = 7)))
+    mutate(across(c(mean, median, SD, lower_95, upper_95), ~round(.x, digits = 2))) |>
+    mutate(across(starts_with("exceedance_"), ~round(.x, digits = 3)))
+
+  if (level == 2) {
+    output_table <- output_table |>
+      mutate(across(mean:exceedance_10, ~if_else(admin2 %in% held_back_districts & date %in% held_back_months, NA, .x)))
+  }
+
+  output_table
 }
 
 write_level_table <- function(level, regions_tbl, target_chunk_rows = 500000L) {
@@ -204,7 +119,7 @@ write_level_table <- function(level, regions_tbl, target_chunk_rows = 500000L) {
 
   # Limit each expanded table to roughly target_chunk_rows before writing it
   # as one or more row groups to the same Parquet file.
-  regions_per_chunk <- max(1L, floor(target_chunk_rows / nrow(variant_months)))
+  regions_per_chunk <- max(1L, floor(target_chunk_rows / (nrow(parsed_variants) * length(months))))
   chunk_ids <- ceiling(seq_len(nrow(regions_tbl)) / regions_per_chunk)
   region_chunks <- split(seq_len(nrow(regions_tbl)), chunk_ids)
 
@@ -230,7 +145,7 @@ write_level_table <- function(level, regions_tbl, target_chunk_rows = 500000L) {
 
     if (is.null(writer)) {
       output_stream <- FileOutputStream$create(temporary_path)
-      properties <- ParquetWriterProperties$create(names(output_table))
+      properties <- ParquetWriterProperties$create(names(output_table), compression = "zstd")
       writer <- ParquetFileWriter$create(
         arrow_table_chunk$schema,
         output_stream,
@@ -259,20 +174,6 @@ write_level_table <- function(level, regions_tbl, target_chunk_rows = 500000L) {
 output_dir <- here("data", "model", model_version)
 dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 
-stave_file <- here("scripts", "input", "stave", stave_version, "stave_data.rds")
-if (!file.exists(stave_file)) {
-  cli_abort("Input file not found: {.file {stave_file}}.")
-}
-
-stave_obj <- readRDS(stave_file)
-survey_ids <- stave_obj$get_surveys() |>
-  pull(survey_id) |>
-  unique()
-
-if (length(survey_ids) == 0) {
-  cli_abort("No survey IDs found in {.file {stave_file}}.")
-}
-
 parsed_list <- variant_to_long(variants)
 n_rows <- vapply(parsed_list, nrow, integer(1))
 if (any(n_rows != 1)) {
@@ -288,18 +189,16 @@ parsed_variants <- bind_rows(Map(
   parsed_list,
   variants
 )) |>
-  transmute(variant, gene, mutation = paste0(pos, aa))
+  transmute(variant, gene, mutation = paste0(pos, aa)) |>
+  bind_rows(combined_kelch)
 
-admin0_url <- sprintf("%s/region-metadata/gadm41/admin0", grout_base_url)
-admin0_resp <- fetch_json(admin0_url)
-admin0_df <- extract_data(admin0_resp, admin0_url)
+admin2_regions <- read_included_districts(included_districts_url)
+admin1_regions <- distinct(admin2_regions, admin0, admin1)
+admin0_regions <- distinct(admin2_regions, admin0)
 
-admin0_regions <- admin0_df |>
-  filter(id %in% subsaharan_africa_iso) |>
-  transmute(admin0 = id)
+months <- seq.Date(first_month, last_month, by = "month")
 
 set.seed(12345678)
-variant_months <- make_variant_months(variants)
 
 admin0_rows <- write_level_table(0, admin0_regions)
 admin1_rows <- write_level_table(1, admin1_regions)
