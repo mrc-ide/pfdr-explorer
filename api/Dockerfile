@@ -1,4 +1,4 @@
-FROM node:24-alpine
+FROM node:26.14.0-alpine
 
 WORKDIR /usr/src/api
 
