@@ -132,6 +132,44 @@ describe('GET /prevalences', () => {
     ]));
   });
 
+  it('can scope an admin2-level request to an admin1 region', async () => {
+    const response = await request(app)
+      .get('/prevalences')
+      .query({
+        ...baseQuery,
+        admin_level: '2',
+        admin1: 'MLI.8_1',
+        date: '2024-05',
+        properties: 'admin2',
+      });
+
+    expect(response.status).toBe(200);
+    expect(response.body.admin2.toSorted()).toStrictEqual([
+      'MLI.8.1_1',
+      'MLI.8.2_1',
+      'MLI.8.3_1',
+      'MLI.8.4_1',
+      'MLI.8.5_1',
+      'MLI.8.6_1',
+      'MLI.8.7_1',
+    ]);
+  });
+
+  it('returns null for a district-month the model held back', async () => {
+    const response = await request(app)
+      .get('/prevalences')
+      .query({
+        ...baseQuery,
+        admin_level: '2',
+        admin2: 'MLI.1.1_1',
+        date: '2024-02',
+        properties: 'median,exceedance_5',
+      });
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ median: [null], exceedance_5: [null] });
+  });
+
   it('returns an unbounded time series when date parameters are omitted', async () => {
     const response = await request(app)
       .get('/prevalences')
