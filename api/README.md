@@ -270,6 +270,8 @@ npm run generate-test-fixtures
 
 The [variantstring](https://github.com/mrc-ide/variantstring) format encodes genetic variants in three components: the gene, the locus (position), and the amino acid (sometimes written as "aa"). As far as the app is concerned, however, the variant is composed more simply of two parts: the gene (which exactly corresponds to the variantstring concept of a gene) and the mutation (which fuses the locus and amino acid. Technically we could be more accurate by calling this an 'allele' since 'mutation' implies deviation from a reference allele, and some of the variants are reference alleles). In pre-processing, derived columns for gene and mutation are appended to the STAVE data, to enable this data to be queried by variant.
 
+The one exception is combined kelch, which the model outputs as `k13:combined`, with gene `k13` and mutation `combined`. It isn't a single locus, so it has no variantstring form, and splitting it into gene and mutation is done by hand rather than from the variantstring. It's named this way so it sits with the other kelch markers and can't clash with a combination for another gene. Surveys don't have it, only the model outputs do.
+
 ### Dates
 
 Model outputs ('prevalences') are provided per month. By contrast, [surveys are per day](https://mrc-ide.github.io/STAVE/articles/howto_surveys_table.html#fields-and-requirements).
