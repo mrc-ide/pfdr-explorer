@@ -53,7 +53,7 @@ read_included_districts <- function(url) {
     read.csv(url, colClasses = "character", na.strings = "", encoding = "UTF-8"),
     error = function(e) cli_abort("Could not read {.url {url}}.")
   )
-  # Comoros has no admin 2 level, so its three islands stand in as districts.
+  # Comoros has no admin 2 level, so its three admin1 levels are re-used at admin2 level
   as_tibble(districts) |>
     transmute(admin0 = GID_0, admin1 = GID_1, admin2 = coalesce(GID_2, GID_1))
 }
