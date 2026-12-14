@@ -24,7 +24,7 @@ const request: PrevalenceRequest = {
   modelRelease: 'v0.1.0',
   adminLevel: 1,
   gene: 'crt',
-  mutation: '76K',
+  mutation: '76T',
   date: '2024-05',
   statistics: ['median', 'lower_95', 'upper_95'],
 };
@@ -53,11 +53,11 @@ describe('useMetadata', () => {
 
 describe('usePrevalences', () => {
   it('asks for the region column and the statistics, and returns percent', async () => {
-    respondWith({ admin1: ['MLI.1_1'], median: [0.25], lower_95: [0.1], upper_95: [0.4] });
+    respondWith({ admin1: ['MLI.1_1'], median: [25], lower_95: [10], upper_95: [40] });
     const { result } = renderHook(() => usePrevalences(request), { wrapper });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(fetch).toHaveBeenCalledWith(
-      '/api/prevalences?model_release=v0.1.0&admin_level=1&gene=crt&mutation=76K&date=2024-05&properties=admin1%2Cmedian%2Clower_95%2Cupper_95',
+      '/api/prevalences?model_release=v0.1.0&admin_level=1&gene=crt&mutation=76T&date=2024-05&properties=admin1%2Cmedian%2Clower_95%2Cupper_95',
       expect.anything(),
     );
     expect(result.current.data).toEqual([{ id: 'MLI.1_1', percent: { median: 25, lower_95: 10, upper_95: 40 } }]);

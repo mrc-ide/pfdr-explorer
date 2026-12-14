@@ -24,7 +24,6 @@ const columnsTypes = {
   date: 'VARCHAR',
   collection_day: 'DATE',
   median: 'DOUBLE',
-  no_of_informing_surveys: 'INTEGER',
   survey_id: 'VARCHAR',
   lat: 'DOUBLE',
   lng: 'DOUBLE',
@@ -45,7 +44,7 @@ describe('executeParquetQuery SQL generation', () => {
       {
         properties: 'admin1,median',
         gene: 'crt',
-        mutation: '76K',
+        mutation: '76T',
         date: '2024-05',
       },
       '/prevalences',
@@ -58,7 +57,7 @@ describe('executeParquetQuery SQL generation', () => {
     );
     expect(db.bind).toHaveBeenCalledWith({
       gene: 'crt',
-      mutation: '76K',
+      mutation: '76T',
       date: '2024-05',
     });
   });

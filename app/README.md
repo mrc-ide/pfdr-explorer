@@ -4,7 +4,7 @@ The React frontend. It loads data from the API in [`../api`](../api).
 
 ## Run it locally
 
-Needs Node 24.22.1 or later (the version in `.nvmrc`); `npm` refuses older versions.
+Needs Node 26.14.0 or later (the version in `.nvmrc`); `npm` refuses older versions.
 
 In one terminal, start the API with its test data (from `api/`; see its README). In another:
 

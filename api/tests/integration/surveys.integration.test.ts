@@ -7,7 +7,7 @@ const app = createApp();
 const baseQuery = {
   data_release: fixtureConfig.dataRelease,
   gene: 'crt',
-  mutation: '76K',
+  mutation: '76T',
 };
 const pointProperties = ['survey_id','lat','lng','collection_day','denominator'];
 
@@ -90,11 +90,11 @@ describe('GET /surveys', () => {
       collection_end: '2023-01-01',
       study_label: 'Artemisinin resistant kelch13 R622I and RDT negativity approaching predominance in northern Ethiopia and emerging C580Y of African origin threaten falciparum malaria control.',
       reference_year: 2025,
-      numerator: 75,
+      numerator: 363,
       denominator: 438,
-      prevalence: expect.closeTo(17.12),
-      prevalence_lower: expect.closeTo(13.71),
-      prevalence_upper: expect.closeTo(20.98),
+      prevalence: expect.closeTo(82.88),
+      prevalence_lower: expect.closeTo(79.02),
+      prevalence_upper: expect.closeTo(86.29),
     }]);
   });
 

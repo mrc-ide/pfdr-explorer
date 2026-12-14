@@ -24,6 +24,8 @@ export interface RegionStatistics {
 const isModelStatistic = (column: string): column is ModelStatistic =>
   (MODEL_STATISTICS as readonly string[]).includes(column);
 
+const isProbability = (statistic: ModelStatistic) => statistic.startsWith('exceedance_');
+
 export const toRegionStatistics = (columns: Columns, regionColumn: RegionColumn): RegionStatistics[] =>
   zipColumns(columns).map((row, index) => {
     const rowNumber = index + 1;
@@ -37,7 +39,7 @@ export const toRegionStatistics = (columns: Columns, regionColumn: RegionColumn)
       if (value !== null && typeof value !== 'number') {
         throw new Error(`Row ${rowNumber}: "${column}" should be a number or empty, but is ${JSON.stringify(value)}.`);
       }
-      percent[column] = fractionToPercent(value);
+      percent[column] = isProbability(column) ? fractionToPercent(value) : value;
     }
     return { id, percent };
   });

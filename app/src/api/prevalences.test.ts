@@ -4,20 +4,29 @@ import { toRegionStatistics } from './prevalences.ts';
 const DECIMAL_PLACES = 6;
 
 describe('toRegionStatistics', () => {
-  it('turns columns into one entry per region, in percent', () => {
+  it('turns columns into one entry per region, keeping prevalence in percent', () => {
     const regions = toRegionStatistics(
-      { admin1: ['MLI.1_1', 'MLI.2_1'], median: [0.365939, null], SD: [0.0372585, 0.05] },
+      { admin1: ['MLI.1_1', 'MLI.2_1'], median: [29.31, null], SD: [1.86, 5] },
       'admin1',
     );
     expect(regions).toHaveLength(2);
     expect(regions[0].id).toBe('MLI.1_1');
-    expect(regions[0].percent.median).toBeCloseTo(36.5939, DECIMAL_PLACES);
-    expect(regions[0].percent.SD).toBeCloseTo(3.72585, DECIMAL_PLACES);
+    expect(regions[0].percent.median).toBe(29.31);
+    expect(regions[0].percent.SD).toBe(1.86);
     expect(regions[1].percent.median).toBeNull();
   });
 
+  it('turns exceedance probabilities into percent', () => {
+    const regions = toRegionStatistics(
+      { admin1: ['MLI.1_1', 'MLI.2_1'], exceedance_5: [0.954, null] },
+      'admin1',
+    );
+    expect(regions[0].percent.exceedance_5).toBeCloseTo(95.4, DECIMAL_PLACES);
+    expect(regions[1].percent.exceedance_5).toBeNull();
+  });
+
   it('ignores columns that are not model statistics', () => {
-    const [region] = toRegionStatistics({ admin0: ['MLI'], date: ['2024-05'], median: [0.5] }, 'admin0');
+    const [region] = toRegionStatistics({ admin0: ['MLI'], date: ['2024-05'], median: [50] }, 'admin0');
     expect(region.percent).toEqual({ median: 50 });
   });
 

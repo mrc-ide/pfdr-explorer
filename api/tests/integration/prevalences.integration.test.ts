@@ -7,7 +7,7 @@ const app = createApp();
 const baseQuery = {
   model_release: fixtureConfig.modelRelease,
   gene: 'crt',
-  mutation: '76K',
+  mutation: '76T',
 };
 
 describe('GET /prevalences', () => {
@@ -24,8 +24,8 @@ describe('GET /prevalences', () => {
     expect(response.status).toBe(200);
     expect(response.body.admin0).toStrictEqual(['ETH', 'MLI']);
     expect(response.body.median).toStrictEqual([
-      expect.closeTo(0.32),
-      expect.closeTo(0.27),
+      expect.closeTo(28.14),
+      expect.closeTo(62.49),
     ]);
   });
 
@@ -35,8 +35,8 @@ describe('GET /prevalences', () => {
       .query({
         ...baseQuery,
         admin_level: '0',
-        date_from: '2024-06',
-        date_to: '2025-01',
+        date_from: '2024-04',
+        date_to: '2024-11',
         properties: 'admin0,median,date',
       });
 
@@ -45,10 +45,10 @@ describe('GET /prevalences', () => {
     expect(response.body.admin0).toHaveLength(expectedLength);
     expect(response.body.median).toHaveLength(expectedLength);
     expect(response.body.date).toHaveLength(expectedLength);
-    expect(response.body.date).toContain('2024-06');
-    expect(response.body.date).toContain('2025-01');
-    expect(response.body.date).not.toContain('2023-01');
-    expect(response.body.date).not.toContain('2026-01');
+    expect(response.body.date).toContain('2024-04');
+    expect(response.body.date).toContain('2024-11');
+    expect(response.body.date).not.toContain('2024-03');
+    expect(response.body.date).not.toContain('2024-12');
   });
 
   it('returns details for one region', async () => {
@@ -69,22 +69,20 @@ describe('GET /prevalences', () => {
           'exceedance_2',
           'exceedance_5',
           'exceedance_10',
-          'no_of_informing_surveys',
         ].join(','),
       });
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual({
-      median: [expect.closeTo(0.37)],
-      mean: [expect.closeTo(0.34)],
-      lower_95: [expect.closeTo(0.27)],
-      upper_95: [expect.closeTo(0.41)],
-      SD: [expect.closeTo(0.04)],
+      median: [expect.closeTo(29.31)],
+      mean: [expect.closeTo(29.86)],
+      lower_95: [expect.closeTo(26.22)],
+      upper_95: [expect.closeTo(33.51)],
+      SD: [expect.closeTo(1.86)],
       exceedance_1: [expect.closeTo(1)],
       exceedance_2: [expect.closeTo(1)],
       exceedance_5: [expect.closeTo(1)],
       exceedance_10: [expect.closeTo(1)],
-      no_of_informing_surveys: [20],
     });
   });
 
@@ -106,8 +104,8 @@ describe('GET /prevalences', () => {
     }));
     expect(rows).toHaveLength(9);
     expect(rows).toEqual(expect.arrayContaining([
-      { admin1: 'MLI.1_1', median: expect.closeTo(0.37) },
-      { admin1: 'MLI.8_1', median: expect.closeTo(0.68) },
+      { admin1: 'MLI.1_1', median: expect.closeTo(29.31) },
+      { admin1: 'MLI.8_1', median: expect.closeTo(19.52) },
     ]));
   });
 
@@ -129,9 +127,47 @@ describe('GET /prevalences', () => {
     }));
     expect(rows).toHaveLength(50);
     expect(rows).toEqual(expect.arrayContaining([
-      { admin2: 'MLI.1.1_1', median: expect.closeTo(0.37) },
-      { admin2: 'MLI.8.1_1', median: expect.closeTo(0.36) },
+      { admin2: 'MLI.1.1_1', median: expect.closeTo(19.31) },
+      { admin2: 'MLI.8.1_1', median: expect.closeTo(29.83) },
     ]));
+  });
+
+  it('can scope an admin2-level request to an admin1 region', async () => {
+    const response = await request(app)
+      .get('/prevalences')
+      .query({
+        ...baseQuery,
+        admin_level: '2',
+        admin1: 'MLI.8_1',
+        date: '2024-05',
+        properties: 'admin2',
+      });
+
+    expect(response.status).toBe(200);
+    expect(response.body.admin2.toSorted()).toStrictEqual([
+      'MLI.8.1_1',
+      'MLI.8.2_1',
+      'MLI.8.3_1',
+      'MLI.8.4_1',
+      'MLI.8.5_1',
+      'MLI.8.6_1',
+      'MLI.8.7_1',
+    ]);
+  });
+
+  it('returns null for a district-month the model held back', async () => {
+    const response = await request(app)
+      .get('/prevalences')
+      .query({
+        ...baseQuery,
+        admin_level: '2',
+        admin2: 'MLI.1.1_1',
+        date: '2024-02',
+        properties: 'median,exceedance_5',
+      });
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ median: [null], exceedance_5: [null] });
   });
 
   it('returns an unbounded time series when date parameters are omitted', async () => {
@@ -151,9 +187,9 @@ describe('GET /prevalences', () => {
     }));
     expect(rows).toHaveLength(13);
     expect(rows).toEqual(expect.arrayContaining([
-      { date: '2024-05', median: expect.closeTo(0.27) },
-      { date: '2024-06', median: expect.closeTo(0.29) },
-      { date: '2025-05', median: expect.closeTo(0.25) },
+      { date: '2023-12', median: expect.closeTo(45.96) },
+      { date: '2024-05', median: expect.closeTo(62.49) },
+      { date: '2024-12', median: expect.closeTo(41.79) },
     ]));
   });
 

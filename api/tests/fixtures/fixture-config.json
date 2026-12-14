@@ -8,11 +8,11 @@
   ],
   "variantWindows": [
     {
-      "variant": "crt:76:K",
+      "variant": "crt:76:T",
       "gene": "crt",
-      "mutation": "76K",
-      "start": "2024-05",
-      "end": "2025-05"
+      "mutation": "76T",
+      "start": "2023-12",
+      "end": "2024-12"
     },
     {
       "variant": "k13:469:Y",

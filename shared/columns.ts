@@ -35,7 +35,6 @@ export const PREVALENCE_COLUMNS = {
   MEAN: "mean",
   MEDIAN: "median",
   MUTATION: "mutation",
-  NO_OF_INFORMING_SURVEYS: "no_of_informing_surveys", // Gives a survey id
   SD: "SD",
   UPPER_95: "upper_95",
 } as const;
